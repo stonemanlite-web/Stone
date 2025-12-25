@@ -1,0 +1,152 @@
+# simple_chat.py
+import json
+import datetime
+from typing import List, Dict
+
+class SimpleChatApp:
+    def __init__(self):
+        self.conversations = []
+        self.current_conversation = []
+        self.user_name = "User"
+        self.bot_name = "Bot"
+        
+    def start_chat(self):
+        """Start a new chat session"""
+        print(f"=== Simple Chat Application ===")
+        print(f"Type 'quit' to exit, 'save' to save conversation")
+        print(f"Type 'help' for available commands\n")
+        
+        self.get_user_name()
+        
+        print(f"\nHello {self.user_name}! How can I help you today?")
+        print("-" * 40)
+        
+        while True:
+            user_input = input(f"{self.user_name}: ").strip()
+            
+            if user_input.lower() == 'quit':
+                self.end_chat()
+                break
+            elif user_input.lower() == 'help':
+                self.show_help()
+            elif user_input.lower() == 'save':
+                self.save_conversation()
+            elif user_input.lower() == 'clear':
+                self.current_conversation.clear()
+                print("Conversation cleared!")
+            else:
+                self.process_message(user_input)
+    
+    def get_user_name(self):
+        """Get user's name"""
+        name = input("Enter your name (or press Enter for 'User'): ").strip()
+        if name:
+            self.user_name = name
+    
+    def process_message(self, message: str):
+        """Process user message and generate response"""
+        # Add user message to conversation
+        timestamp = datetime.datetime.now().strftime("%H:%M:%S")
+        user_msg = {
+            "sender": self.user_name,
+            "message": message,
+            "time": timestamp,
+            "type": "user"
+        }
+        self.current_conversation.append(user_msg)
+        
+        # Generate bot response
+        bot_response = self.generate_response(message)
+        bot_msg = {
+            "sender": self.bot_name,
+            "message": bot_response,
+            "time": timestamp,
+            "type": "bot"
+        }
+        self.current_conversation.append(bot_msg)
+        
+        # Display bot response
+        print(f"{self.bot_name}: {bot_response}")
+    
+    def generate_response(self, message: str) -> str:
+        """Simple rule-based response generator"""
+        message_lower = message.lower()
+        
+        # Response patterns
+        responses = {
+            "hello": ["Hello!", "Hi there!", "Greetings!"],
+            "how are you": ["I'm doing well, thank you!", "I'm good! How about you?"],
+            "what is your name": [f"My name is {self.bot_name}. Nice to meet you!"],
+            "help": ["I can chat with you! Try asking about the weather or time."],
+            "weather": ["It's always sunny in the digital world!", 
+                       "I don't check weather, but I hope it's nice where you are!"],
+            "time": [f"The current time is {datetime.datetime.now().strftime('%H:%M:%S')}"],
+            "thank you": ["You're welcome!", "My pleasure!", "Anytime!"],
+            "bye": ["Goodbye!", "See you later!", "Take care!"]
+        }
+        
+        # Check for matching patterns
+        for pattern, response_list in responses.items():
+            if pattern in message_lower:
+                import random
+                return random.choice(response_list)
+        
+        # Default responses
+        default_responses = [
+            "That's interesting!",
+            "Tell me more about that.",
+            "I understand. What else would you like to talk about?",
+            "Could you elaborate on that?",
+            "Thanks for sharing!"
+        ]
+        import random
+        return random.choice(default_responses)
+    
+    def show_help(self):
+        """Display help information"""
+        print("\n" + "="*40)
+        print("Available Commands:")
+        print("  hello/hi - Greet the bot")
+        print("  how are you - Ask how the bot is doing")
+        print("  what is your name - Ask bot's name")
+        print("  weather - Talk about weather")
+        print("  time - Get current time")
+        print("  bye - Say goodbye")
+        print("  help - Show this help message")
+        print("  save - Save current conversation")
+        print("  clear - Clear current conversation")
+        print("  quit - Exit the application")
+        print("="*40 + "\n")
+    
+    def save_conversation(self):
+        """Save current conversation to a file"""
+        if not self.current_conversation:
+            print("No conversation to save!")
+            return
+            
+        filename = f"chat_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+        try:
+            with open(filename, 'w') as f:
+                json.dump(self.current_conversation, f, indent=2)
+            print(f"Conversation saved to {filename}")
+        except Exception as e:
+            print(f"Error saving conversation: {e}")
+    
+    def end_chat(self):
+        """End the chat session"""
+        print("\n" + "="*40)
+        print(f"Chat Summary:")
+        print(f"Duration: {len(self.current_conversation)//2} messages exchanged")
+        
+        if self.current_conversation:
+            save_option = input("Would you like to save the conversation? (y/n): ").lower()
+            if save_option == 'y':
+                self.save_conversation()
+        
+        print(f"\nThank you for chatting, {self.user_name}! Goodbye!")
+        print("="*40)
+
+# Run the application
+if __name__ == "__main__":
+    app = SimpleChatApp()
+    app.start_chat()
